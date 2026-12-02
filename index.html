@@ -1,0 +1,796 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التميز التفاعلية | طرق حماية التراث</title>
+    <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Tajawal و Cairo من Google Fonts لدعم اللغة العربية بشكل أنيق -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        heading: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        heritage: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            200: '#eaddd7',
+                            500: '#b45309',
+                            600: '#92400e',
+                            700: '#78350f',
+                            800: '#451a03',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Cairo', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="bg-gradient-to-l from-amber-800 via-amber-700 to-orange-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2.5 rounded-xl backdrop-blur-sm">
+                    <i class="fa-solid fa-landmark text-2xl text-amber-200"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide">منصة التعلم التفاعلي</h1>
+                    <p class="text-xs sm:text-sm text-amber-100">درس: طرق حماية التراث والمحافظة عليه</p>
+                </div>
+            </div>
+
+            <!-- مؤشر النقاط والتقدم -->
+            <div class="flex items-center gap-4 bg-black/20 px-4 py-2 rounded-2xl border border-white/10">
+                <div class="text-center">
+                    <span class="block text-xs text-amber-200">النقاط المكتسبة</span>
+                    <span id="scoreDisplay" class="font-heading font-bold text-lg text-white">0</span>
+                </div>
+                <div class="h-8 w-px bg-white/20"></div>
+                <div class="text-center">
+                    <span class="block text-xs text-amber-200">التقدم</span>
+                    <span id="progressText" class="font-heading font-bold text-lg text-emerald-300">0%</span>
+                </div>
+            </div>
+        </div>
+        <!-- شريط التقدم الخطي -->
+        <div class="w-full bg-amber-950/50 h-1.5">
+            <div id="progressBar" class="bg-emerald-400 h-1.5 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- أزرار التنقل بين أقسام المنصة -->
+        <nav class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8 bg-white p-2 rounded-2xl shadow-sm border border-slate-200" role="tablist">
+            <button onclick="switchTab('lesson')" id="tab-lesson" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all bg-amber-600 text-white shadow-md">
+                <i class="fa-solid fa-book-open"></i>
+                <span>ملخص الدرس</span>
+            </button>
+            <button onclick="switchTab('mcq')" id="tab-mcq" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-list-check"></i>
+                <span>اختر الإجابة الصحيحة</span>
+            </button>
+            <button onclick="switchTab('tf')" id="tab-tf" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-check-double"></i>
+                <span>صحيح أم خطأ</span>
+            </button>
+            <button onclick="switchTab('classify')" id="tab-classify" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>صنّف العبارات</span>
+            </button>
+            <button onclick="switchTab('comprehension')" id="tab-comprehension" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-brain"></i>
+                <span>أسئلة الفهم والاستيعاب</span>
+            </button>
+        </nav>
+
+        <!-- القسم 1: ملخص الدرس التفاعلي -->
+        <section id="section-lesson" class="tab-content fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                    <h2 class="text-2xl font-bold text-amber-800 flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i class="fa-solid fa-scroll"></i>
+                        </span>
+                        بطاقة مراجعة الدرس
+                    </h2>
+                    <span class="text-xs sm:text-sm bg-amber-50 text-amber-700 px-3 py-1 rounded-full font-semibold border border-amber-200">اقرأ جيداً قبل البدء بالأسئلة</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- بطاقة المخاطر -->
+                    <div class="bg-rose-50/70 rounded-2xl p-5 border border-rose-200">
+                        <h3 class="text-lg font-bold text-rose-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                            أولاً: المخاطر التي تهدد التراث
+                        </h3>
+                        <ul class="space-y-2.5 text-slate-700 text-sm sm:text-base">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>نهب وسرقة وتهريب الآثار.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>الكوارث الطبيعية مثل: الحرائق، الزلازل، والفيضانات.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>الحروب والنزاعات المسلحة.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>نشاط الإنسان والزحف العمراني على حساب المناطق الطبيعية والأثرية.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>التلوث البيئي وانقراض الكائنات الحية.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>الغزو الثقافي والقضاء التكنولوجي على الصناعات التقليدية.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>الاندثار بفعل العادات والتقاليد.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-dot text-rose-500 mt-1.5 text-xs"></i><span>الاعتماد على الآلات وإهمال الحرف اليدوية.</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- بطاقة طرق الحماية -->
+                    <div class="bg-emerald-50/70 rounded-2xl p-5 border border-emerald-200">
+                        <h3 class="text-lg font-bold text-emerald-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                            ثانياً: طرق حماية التراث
+                        </h3>
+                        <ul class="space-y-2.5 text-slate-700 text-sm sm:text-base">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 mt-1 text-xs"></i><span>صيانة وترميم المعالم الأثرية.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 mt-1 text-xs"></i><span>منع التوسع العمراني على حساب المناطق الأثرية والمحميات الطبيعية.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 mt-1 text-xs"></i><span>إقامة النشاطات والمعارض للتعريف بالتراث.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 mt-1 text-xs"></i><span>إنشاء جمعيات ثقافية تهتم بحماية التراث.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 mt-1 text-xs"></i><span>استعمال وسائل الإعلام ومواقع التواصل الاجتماعي للتوعية والتعريف بالتراث.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 mt-1 text-xs"></i><span>محاربة أشكال التخريب والتهريب والسرقة بسن القوانين.</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 mt-1 text-xs"></i><span>تشجيع الحرف والصناعات التقليدية.</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- بطاقة المصطلحات -->
+                <div class="mt-6 bg-amber-50 rounded-2xl p-5 border border-amber-200">
+                    <h3 class="text-lg font-bold text-amber-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-book-bookmark text-amber-600"></i>
+                        مصطلحات ومفاهيم أساسية
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-amber-100">
+                            <span class="font-bold text-amber-700 block mb-1">الترميم:</span>
+                            <p class="text-slate-600 text-sm">عملية تجديد البنايات التاريخية وإصلاح ما هو متأثر بفعل تأثير الطبيعة أو الإنسان.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-amber-100">
+                            <span class="font-bold text-amber-700 block mb-1">الاندثار:</span>
+                            <p class="text-slate-600 text-sm">هو تلاشي الشيء تدريجياً واختفاؤه حتى يصبح معدوماً.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="switchTab('mcq')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-8 rounded-xl shadow-md hover:shadow-lg transition-all inline-flex items-center gap-2">
+                        <span>ابدأ الاختبار الآن</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 2: أسئلة الاختيار من متعدد -->
+        <section id="section-mcq" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">أسئلة الاختيار من متعدد</h2>
+                    <p class="text-slate-500 text-sm mt-1">اختر الإجابة الصحيحة لكل سؤال من الأسئلة التالية:</p>
+                </div>
+                <div id="mcq-container" class="space-y-6">
+                    <!-- يتم توليد الأسئلة عبر JavaScript -->
+                </div>
+                <div class="mt-8 flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="switchTab('lesson')" class="text-slate-600 hover:text-slate-900 font-semibold px-4 py-2 rounded-lg hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-arrow-right ml-1"></i> العودة للملخص
+                    </button>
+                    <button onclick="switchTab('tf')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-6 rounded-xl shadow transition">
+                        القسم التالي: صحيح أم خطأ <i class="fa-solid fa-arrow-left mr-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 3: أسئلة صحيح أم خطأ -->
+        <section id="section-tf" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">أسئلة صحيح أم خطأ</h2>
+                    <p class="text-slate-500 text-sm mt-1">اقرأ كل عبارة بعناية ثم حدد ما إذا كانت صحيحة أم خاطئة:</p>
+                </div>
+                <div id="tf-container" class="space-y-4">
+                    <!-- يتم توليد الأسئلة عبر JavaScript -->
+                </div>
+                <div class="mt-8 flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="switchTab('mcq')" class="text-slate-600 hover:text-slate-900 font-semibold px-4 py-2 rounded-lg hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-arrow-right ml-1"></i> السابق
+                    </button>
+                    <button onclick="switchTab('classify')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-6 rounded-xl shadow transition">
+                        القسم التالي: التصنيف <i class="fa-solid fa-arrow-left mr-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 4: تصنيف العبارات (مخاطر أم طرق حماية) -->
+        <section id="section-classify" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">نشاط التصنيف التفاعلي</h2>
+                    <p class="text-slate-500 text-sm mt-1">صنّف كل عبارة من العبارات التالية: هل تُعد من <strong>المخاطر التي تهدد التراث</strong> أم من <strong>طرق حمايته</strong>؟</p>
+                </div>
+                <div id="classify-container" class="space-y-4">
+                    <!-- يتم توليد الأسئلة عبر JavaScript -->
+                </div>
+                <div class="mt-8 flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="switchTab('tf')" class="text-slate-600 hover:text-slate-900 font-semibold px-4 py-2 rounded-lg hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-arrow-right ml-1"></i> السابق
+                    </button>
+                    <button onclick="switchTab('comprehension')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-6 rounded-xl shadow transition">
+                        القسم الأخير: أسئلة الفهم <i class="fa-solid fa-arrow-left mr-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 5: أسئلة الفهم والاستيعاب -->
+        <section id="section-comprehension" class="tab-content hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">أسئلة الفهم والتفكير النقدي</h2>
+                    <p class="text-slate-500 text-sm mt-1">أجب عن الأسئلة التالية في المساحة المخصصة، ثم اضغط على زر "عرض الإجابة النموذجية" لتقييم إجابتك ذاتياً:</p>
+                </div>
+                <div id="comprehension-container" class="space-y-6">
+                    <!-- يتم توليد الأسئلة عبر JavaScript -->
+                </div>
+
+                <!-- زر عرض النتيجة النهائية -->
+                <div class="mt-10 bg-gradient-to-r from-amber-50 to-orange-50 p-6 rounded-2xl border border-amber-200 text-center">
+                    <h3 class="text-xl font-bold text-amber-900 mb-2">هل أنهيت جميع الأسئلة؟</h3>
+                    <p class="text-slate-600 text-sm mb-4">اضغط على الزر أدناه لعرض بطاقة التقييم النهائية ونتيجتك الإجمالية.</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="showFinalResult()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl shadow-md hover:shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-award"></i>
+                            <span>عرض النتيجة النهائية</span>
+                        </button>
+                        <button onclick="resetAll()" class="bg-white hover:bg-slate-100 text-slate-700 font-bold py-3 px-6 rounded-xl border border-slate-300 transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>إعادة المحاولة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة النتيجة النهائية (Modal) -->
+    <div id="resultModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div id="medalIcon" class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-4xl mb-4 shadow-inner">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 id="resultTitle" class="text-2xl font-bold text-slate-800 mb-2">أحسنت صنعاً!</h3>
+            <p id="resultMessage" class="text-slate-600 text-sm mb-6">لقد أتممت التمارين التفاعلية حول طرق حماية التراث.</p>
+            
+            <div class="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-200 flex justify-around">
+                <div>
+                    <span class="text-xs text-slate-500 block">الإجابات الصحيحة</span>
+                    <span id="modalCorrectCount" class="text-2xl font-bold text-emerald-600">0</span>
+                </div>
+                <div class="w-px bg-slate-200"></div>
+                <div>
+                    <span class="text-xs text-slate-500 block">إجمالي الأسئلة الموضوعية</span>
+                    <span id="modalTotalCount" class="text-2xl font-bold text-slate-700">0</span>
+                </div>
+                <div class="w-px bg-slate-200"></div>
+                <div>
+                    <span class="text-xs text-slate-500 block">النسبة المئوية</span>
+                    <span id="modalPercentage" class="text-2xl font-bold text-amber-600">0%</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeModal()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-4 rounded-xl transition">
+                    مراجعة الإجابات
+                </button>
+                <button onclick="resetAll(); closeModal();" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl transition">
+                    إعادة الاختبار
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm mt-12">
+        <div class="max-w-5xl mx-auto px-4">
+            <p>منصة تعليمية تفاعلية مستندة إلى درس: <span class="text-amber-400 font-semibold">طرق حماية التراث</span></p>
+        </div>
+    </footer>
+
+    <!-- المنطق البرمجي التفاعلي (JavaScript) -->
+    <script>
+        // --- قاعدة بيانات الأسئلة المستخلصة بدقة من الصورة ---
+        
+        // 1. أسئلة الاختيار من متعدد (MCQ)
+        const mcqQuestions = [
+            {
+                id: 'mcq1',
+                question: 'ما هو المصطلح الذي يُعرَّف بأنه: "عملية تجديد البنايات التاريخية وإصلاح ما هو متأثر بفعل تأثير الطبيعة أو الإنسان"؟',
+                options: ['الاندثار', 'الترميم', 'التهريب', 'الغزو الثقافي'],
+                correct: 1,
+                explanation: 'الترميم هو عملية تجديد البنايات التاريخية وإصلاح ما تضرر منها بفعل العوامل الطبيعية أو البشرية.'
+            },
+            {
+                id: 'mcq2',
+                question: 'يُقصد بمصطلح "الاندثار" في درس حماية التراث:',
+                options: [
+                    'بناء المدن الحديثة قرب المواقع الأثرية',
+                    'تلاشي الشيء تدريجياً واختفاؤه حتى يصبح معدوماً',
+                    'إقامة معارض للتعريف بالصناعات التقليدية',
+                    'سرقة القطع الأثرية وتهريبها خارج البلاد'
+                ],
+                correct: 1,
+                explanation: 'الاندثار يعني التلاشي التدريجي للشيء (مثل الحرف أو المعالم) واختفاؤه حتى يصبح معدوماً.'
+            },
+            {
+                id: 'mcq3',
+                question: 'أيٌّ مما يلي يُعد من الكوارث الطبيعية التي تهدد التراث؟',
+                options: [
+                    'الزحف العمراني',
+                    'الحروب والنزاعات المسلحة',
+                    'الحرائق والزلازل والفيضانات',
+                    'الاعتماد على الآلات الحديثة'
+                ],
+                correct: 2,
+                explanation: 'الحرائق، الزلازل، والفيضانات هي كوارث طبيعية تسبب دماراً للمواقع الأثرية والطبيعية.'
+            },
+            {
+                id: 'mcq4',
+                question: 'كيف يمكن محاربة أشكال التخريب والتهريب والسرقة للآثار؟',
+                options: [
+                    'بإهمال الحرف اليدوية',
+                    'بسن القوانين الرادعة وتطبيقها',
+                    'بالتوسع العمراني في المناطق الأثرية',
+                    'بالاعتماد الكلي على الآلات الصناعية'
+                ],
+                correct: 1,
+                explanation: 'سن القوانين الصارمة يحمي الممتلكات الثقافية والأثرية من السرقة والتهريب والتخريب.'
+            },
+            {
+                id: 'mcq5',
+                question: 'ما أثر الاعتماد المفرط على الآلات والتكنولوجيا الحديثة على التراث؟',
+                options: [
+                    'يساعد في ترميم المعالم الأثرية',
+                    'يؤدي إلى إهمال الحرف اليدوية والقضاء على الصناعات التقليدية',
+                    'يزيد من إنشاء الجمعيات الثقافية',
+                    'يمنع التلوث البيئي'
+                ],
+                correct: 1,
+                explanation: 'الاعتماد على الآلات والقضاء التكنولوجي يؤديان إلى تراجع وإهمال الحرف اليدوية والصناعات التقليدية.'
+            },
+            {
+                id: 'mcq6',
+                question: 'ما الدور الذي تلعبه وسائل الإعلام ومواقع التواصل الاجتماعي في حماية التراث؟',
+                options: [
+                    'التوعية والتعريف بالتراث وقيمته',
+                    'تشجيع الزحف العمراني',
+                    'تسهيل بيع الآثار وتهريبها',
+                    'نشر الغزو الثقافي'
+                ],
+                correct: 0,
+                explanation: 'تُستعمل وسائل الإعلام ومواقع التواصل الاجتماعي لنشر الوعي وتعريف الأجيال بالتراث وأهميته.'
+            }
+        ];
+
+        // 2. أسئلة صحيح أو خطأ (True / False)
+        const tfQuestions = [
+            {
+                id: 'tf1',
+                statement: 'يُعد التوسع العمراني على حساب المناطق الأثرية والمحميات الطبيعية وسيلة لحماية التراث.',
+                isTrue: false,
+                explanation: 'خطأ؛ بل يجب منع التوسع العمراني على حساب المناطق الأثرية والمحميات الطبيعية لأنه يهددها بالزوال.'
+            },
+            {
+                id: 'tf2',
+                statement: 'إنشاء جمعيات ثقافية تهتم بحماية التراث يساهم في المحافظة عليه.',
+                isTrue: true,
+                explanation: 'صحيح؛ الجمعيات الثقافية تلعب دوراً مهماً في التوعية وصيانة التراث.'
+            },
+            {
+                id: 'tf3',
+                statement: 'التلوث البيئي وانقراض الكائنات الحية لا يشكلان أي خطر على التراث الطبيعي.',
+                isTrue: false,
+                explanation: 'خطأ؛ التلوث البيئي وانقراض الكائنات الحية من أبرز المخاطر التي تهدد التراث الطبيعي.'
+            },
+            {
+                id: 'tf4',
+                statement: 'إقامة النشاطات والمعارض تساعد في التعريف بالتراث وتشجيع الحرف التقليدية.',
+                isTrue: true,
+                explanation: 'صحيح؛ المعارض والنشاطات الثقافية تُحيي التراث وتُعرّف المجتمع به.'
+            },
+            {
+                id: 'tf5',
+                statement: 'قد تتعرض بعض عناصر التراث للاندثار بفعل تغير العادات والتقاليد والغزو الثقافي.',
+                isTrue: true,
+                explanation: 'صحيح؛ الغزو الثقافي وتخلي الناس عن عاداتهم وتقاليدهم يؤديان إلى اندثار جزء من التراث.'
+            }
+        ];
+
+        // 3. أسئلة التصنيف (مخاطر تهدد التراث vs طرق حماية التراث)
+        const classifyItems = [
+            { id: 'cl1', text: 'نهب وسرقة وتهريب الآثار', category: 'danger' },
+            { id: 'cl2', text: 'صيانة وترميم المعالم الأثرية', category: 'protection' },
+            { id: 'cl3', text: 'الحروب والنزاعات المسلحة', category: 'danger' },
+            { id: 'cl4', text: 'تشجيع الحرف والصناعات التقليدية', category: 'protection' },
+            { id: 'cl5', text: 'الزحف العمراني على المناطق الأثرية', category: 'danger' },
+            { id: 'cl6', text: 'سن القوانين لمحاربة التخريب والتهريب', category: 'protection' }
+        ];
+
+        // 4. أسئلة الفهم والاستيعاب
+        const comprehensionQuestions = [
+            {
+                id: 'comp1',
+                question: 'بناءً على ما درست، كيف يؤثر نشاط الإنسان سلباً على التراث من جهة، وكيف يمكنه حمايته من جهة أخرى؟',
+                modelAnswer: 'يؤثر الإنسان سلباً من خلال الزحف العمراني، السرقة والتهريب، التلوث البيئي، والحروب. ويمكنه حمايته عبر صيانة وترميم المعالم، سن القوانين، منع التوسع العمراني في المناطق الأثرية، ونشر الوعي عبر الإعلام والجمعيات الثقافية.'
+            },
+            {
+                id: 'comp2',
+                question: 'لماذا تُعد الحرف اليدوية والصناعات التقليدية مهددة بالاندثار في عصرنا الحالي؟ وكيف نحافظ عليها؟',
+                modelAnswer: 'هي مهددة بسبب الغزو الثقافي، القضاء التكنولوجي، والاعتماد المفرط على الآلات الحديثة وإهمال العمل اليدوي. ونحافظ عليها بتشجيع الحرفيين، إقامة المعارض والنشاطات للتعريف بمنتجاتهم، ودعم الصناعات التقليدية.'
+            },
+            {
+                id: 'comp3',
+                question: 'تخيل أنك عضو في جمعية ثقافية لحماية التراث في مدينتك، ما هي الخطوات العملية التي ستقترحها لحماية معلم أثري مهدد بالإهمال؟',
+                modelAnswer: '1. إطلاق حملة توعية عبر مواقع التواصل الاجتماعي ووسائل الإعلام. 2. تنظيم نشاطات ومعارض للتعريف بقيمة المعلم. 3. التنسيق مع الجهات المختصة للقيام بعملية ترميم وصيانة للمعلم ومنع البناء العشوائي حوله.'
+            }
+        ];
+
+        // --- حالة التطبيق (State) ---
+        let userAnswers = {}; // تخزين إجابات المستخدم للأسئلة الموضوعية
+        const totalObjectiveQuestions = mcqQuestions.length + tfQuestions.length + classifyItems.length;
+
+        // --- تهيئة الواجهة عند التحميل ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMCQ();
+            renderTF();
+            renderClassify();
+            renderComprehension();
+            updateStats();
+        });
+
+        // --- التبديل بين التبويبات ---
+        function switchTab(tabName) {
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.tab-content').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            // إعادة ضبط أزرار التبويب
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            // إظهار القسم المطلوب
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-amber-600', 'text-white', 'shadow-md');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- توليد أسئلة الاختيار من متعدد ---
+        function renderMCQ() {
+            const container = document.getElementById('mcq-container');
+            container.innerHTML = mcqQuestions.map((q, index) => `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 transition-all" id="card-${q.id}">
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="bg-amber-600 text-white font-bold w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-sm">${index + 1}</span>
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg leading-relaxed">${q.question}</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-0 sm:pr-10">
+                        ${q.options.map((opt, optIdx) => `
+                            <button onclick="handleMCQ('${q.id}', ${optIdx})" 
+                                    id="btn-${q.id}-${optIdx}"
+                                    class="mcq-opt-${q.id} text-right p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/50 transition-all font-medium text-slate-700 flex items-center justify-between gap-2">
+                                <span>${opt}</span>
+                                <i class="fa-regular fa-circle text-slate-300 icon-status"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-${q.id}" class="hidden mt-4 mr-0 sm:mr-10 p-3.5 rounded-xl text-sm font-medium"></div>
+                </div>
+            `).join('');
+        }
+
+        function handleMCQ(qId, selectedIdx) {
+            if (userAnswers[qId] !== undefined) return; // منع تغيير الإجابة بعد الاختيار
+
+            const question = mcqQuestions.find(q => q.id === qId);
+            const isCorrect = selectedIdx === question.correct;
+            userAnswers[qId] = isCorrect;
+
+            // تعطيل الأزرار وتلوينها
+            const buttons = document.querySelectorAll(`.mcq-opt-${qId}`);
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-amber-400', 'hover:bg-amber-50/50');
+                const icon = btn.querySelector('.icon-status');
+
+                if (idx === question.correct) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'font-bold');
+                    icon.className = 'fa-solid fa-circle-check text-emerald-600 text-lg';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                    icon.className = 'fa-solid fa-circle-xmark text-rose-600 text-lg';
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            // عرض التغذية الراجعة
+            const feedback = document.getElementById(`feedback-${qId}`);
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                feedback.className = 'mt-4 mr-0 sm:mr-10 p-3.5 rounded-xl text-sm font-medium bg-emerald-100/80 text-emerald-900 border border-emerald-200 flex items-start gap-2';
+                feedback.innerHTML = `<i class="fa-solid fa-sparkles text-emerald-600 mt-0.5"></i> <div><strong>إجابة صحيحة!</strong> ${question.explanation}</div>`;
+            } else {
+                feedback.className = 'mt-4 mr-0 sm:mr-10 p-3.5 rounded-xl text-sm font-medium bg-rose-100/80 text-rose-900 border border-rose-200 flex items-start gap-2';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-info text-rose-600 mt-0.5"></i> <div><strong>إجابة خاطئة.</strong> ${question.explanation}</div>`;
+            }
+
+            updateStats();
+        }
+
+        // --- توليد أسئلة صحيح أم خطأ ---
+        function renderTF() {
+            const container = document.getElementById('tf-container');
+            container.innerHTML = tfQuestions.map((q, index) => `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col gap-4" id="card-${q.id}">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-slate-700 text-white font-bold w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-sm">${index + 1}</span>
+                            <p class="font-bold text-slate-800 text-base">${q.statement}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button onclick="handleTF('${q.id}', true)" id="btn-${q.id}-true" class="tf-btn-${q.id} px-5 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-emerald-500 hover:text-emerald-700 font-bold text-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-check"></i> صحيح
+                            </button>
+                            <button onclick="handleTF('${q.id}', false)" id="btn-${q.id}-false" class="tf-btn-${q.id} px-5 py-2.5 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-500 hover:text-rose-700 font-bold text-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-xmark"></i> خطأ
+                            </button>
+                        </div>
+                    </div>
+                    <div id="feedback-${q.id}" class="hidden p-3 rounded-xl text-sm"></div>
+                </div>
+            `).join('');
+        }
+
+        function handleTF(qId, userChoice) {
+            if (userAnswers[qId] !== undefined) return;
+
+            const question = tfQuestions.find(q => q.id === qId);
+            const isCorrect = userChoice === question.isTrue;
+            userAnswers[qId] = isCorrect;
+
+            const trueBtn = document.getElementById(`btn-${qId}-true`);
+            const falseBtn = document.getElementById(`btn-${qId}-false`);
+            trueBtn.disabled = true;
+            falseBtn.disabled = true;
+
+            const selectedBtn = userChoice ? trueBtn : falseBtn;
+            const otherBtn = userChoice ? falseBtn : trueBtn;
+
+            otherBtn.classList.add('opacity-50');
+            if (isCorrect) {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white');
+            } else {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-rose-600', 'bg-rose-600', 'text-white');
+            }
+
+            const feedback = document.getElementById(`feedback-${qId}`);
+            feedback.classList.remove('hidden');
+            feedback.className = `p-3 rounded-xl text-sm font-medium ${isCorrect ? 'bg-emerald-100 text-emerald-900 border border-emerald-200' : 'bg-rose-100 text-rose-900 border border-rose-200'}`;
+            feedback.innerHTML = `<i class="fa-solid ${isCorrect ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} ml-1.5"></i> ${question.explanation}`;
+
+            updateStats();
+        }
+
+        // --- توليد نشاط التصنيف ---
+        function renderClassify() {
+            const container = document.getElementById('classify-container');
+            container.innerHTML = classifyItems.map((item, idx) => `
+                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="font-bold text-slate-800 text-base">${item.text}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0" id="actions-${item.id}">
+                        <button onclick="handleClassify('${item.id}', 'danger')" class="px-4 py-2 rounded-xl border-2 border-rose-200 bg-rose-50/50 hover:bg-rose-100 text-rose-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i> خطر يهدد التراث
+                        </button>
+                        <button onclick="handleClassify('${item.id}', 'protection')" class="px-4 py-2 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved"></i> طريقة لحماية التراث
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleClassify(itemId, chosenCat) {
+            if (userAnswers[itemId] !== undefined) return;
+
+            const item = classifyItems.find(i => i.id === itemId);
+            const isCorrect = chosenCat === item.category;
+            userAnswers[itemId] = isCorrect;
+
+            const actionDiv = document.getElementById(`actions-${itemId}`);
+            const label = item.category === 'danger' ? 'خطر يهدد التراث' : 'طريقة لحماية التراث';
+            
+            if (isCorrect) {
+                actionDiv.innerHTML = `
+                    <span class="px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-sm border border-emerald-300 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i> أحسنت! (${label})
+                    </span>
+                `;
+            } else {
+                actionDiv.innerHTML = `
+                    <span class="px-4 py-2 rounded-xl bg-rose-100 text-rose-800 font-bold text-sm border border-rose-300 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-xmark text-rose-600"></i> خطأ! الصحيح: ${label}
+                    </span>
+                `;
+            }
+
+            updateStats();
+        }
+
+        // --- توليد أسئلة الفهم والاستيعاب ---
+        function renderComprehension() {
+            const container = document.getElementById('comprehension-container');
+            container.innerHTML = comprehensionQuestions.map((q, idx) => `
+                <div class="bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200">
+                    <div class="flex items-start gap-3 mb-3">
+                        <span class="bg-amber-700 text-white font-bold w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-sm">س${idx + 1}</span>
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg">${q.question}</h3>
+                    </div>
+                    <textarea id="textarea-${q.id}" rows="3" placeholder="اكتب إجابتك هنا للتدرب..." class="w-full rounded-xl border border-slate-300 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white mb-3"></textarea>
+                    
+                    <div class="flex justify-end">
+                        <button onclick="toggleModelAnswer('${q.id}')" id="toggle-btn-${q.id}" class="text-sm font-bold text-amber-700 hover:text-amber-900 bg-amber-100/80 hover:bg-amber-200/80 px-4 py-2 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>عرض الإجابة النموذجية</span>
+                        </button>
+                    </div>
+
+                    <div id="model-${q.id}" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-950">
+                        <div class="font-bold text-emerald-800 mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i> الإجابة النموذجية المقترحة:
+                        </div>
+                        <p class="leading-relaxed">${q.modelAnswer}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleModelAnswer(qId) {
+            const modelDiv = document.getElementById(`model-${qId}`);
+            const btn = document.getElementById(`toggle-btn-${qId}`);
+            if (modelDiv.classList.contains('hidden')) {
+                modelDiv.classList.remove('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i> <span>إخفاء الإجابة النموذجية</span>`;
+            } else {
+                modelDiv.classList.add('hidden');
+                btn.innerHTML = `<i class="fa-solid fa-eye"></i> <span>عرض الإجابة النموذجية</span>`;
+            }
+        }
+
+        // --- تحديث النقاط وشريط التقدم ---
+        function updateStats() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const correctCount = Object.values(userAnswers).filter(val => val === true).length;
+            
+            // كل إجابة صحيحة تساوي 10 نقاط
+            const score = correctCount * 10;
+            const progressPercent = Math.round((answeredCount / totalObjectiveQuestions) * 100);
+
+            document.getElementById('scoreDisplay').textContent = `${score} / ${totalObjectiveQuestions * 10}`;
+            document.getElementById('progressText').textContent = `${progressPercent}%`;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+        }
+
+        // --- عرض نافذة النتيجة النهائية ---
+        function showFinalResult() {
+            const correctCount = Object.values(userAnswers).filter(val => val === true).length;
+            const percentage = Math.round((correctCount / totalObjectiveQuestions) * 100);
+
+            document.getElementById('modalCorrectCount').textContent = correctCount;
+            document.getElementById('modalTotalCount').textContent = totalObjectiveQuestions;
+            document.getElementById('modalPercentage').textContent = `${percentage}%`;
+
+            const titleEl = document.getElementById('resultTitle');
+            const msgEl = document.getElementById('resultMessage');
+            const iconEl = document.getElementById('medalIcon');
+
+            if (percentage >= 85) {
+                titleEl.textContent = 'ممتاز! أنت خبير في حماية التراث';
+                msgEl.textContent = 'نتيجة رائعة تدل على فهمك العميق لجميع عناصر الدرس.';
+                iconEl.className = 'w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mb-4';
+                iconEl.innerHTML = '<i class="fa-solid fa-crown"></i>';
+            } else if (percentage >= 60) {
+                titleEl.textContent = 'جيد جداً! أداء مميز';
+                msgEl.textContent = 'لديك إلمام جيد بالموضوع، يمكنك مراجعة الأخطاء البسيطة لتحقيق العلامة الكاملة.';
+                iconEl.className = 'w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-4xl mb-4';
+                iconEl.innerHTML = '<i class="fa-solid fa-medal"></i>';
+            } else {
+                titleEl.textContent = 'تحتاج إلى مزيد من المراجعة';
+                msgEl.textContent = 'ننصحك بقراءة بطاقة ملخص الدرس مرة أخرى ثم إعادة المحاولة.';
+                iconEl.className = 'w-20 h-20 mx-auto rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-4xl mb-4';
+                iconEl.innerHTML = '<i class="fa-solid fa-book-open-reader"></i>';
+            }
+
+            const modal = document.getElementById('resultModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('resultModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- إعادة ضبط جميع الأسئلة ---
+        function resetAll() {
+            userAnswers = {};
+            renderMCQ();
+            renderTF();
+            renderClassify();
+            renderComprehension();
+            updateStats();
+            switchTab('lesson');
+        }
+    </script>
+</body>
+</html>
+```
